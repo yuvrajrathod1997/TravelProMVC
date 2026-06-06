@@ -1,0 +1,38 @@
+@model BookingSummaryVM
+@{ ViewData["Title"] = "Booking Summary"; }
+<div class="stat-row stat-row-4">
+    <div class="stat-card sc-blue"><div class="stat-lbl">Total Bookings</div><div class="stat-val">@Model.Total</div></div>
+    <div class="stat-card sc-green"><div class="stat-lbl">Completed</div><div class="stat-val">@Model.Completed</div><div class="stat-sub">@(Model.Total>0?$"{Model.Completed*100/Model.Total}%":"0%")</div></div>
+    <div class="stat-card sc-red"><div class="stat-lbl">Cancelled</div><div class="stat-val">@Model.Cancelled</div></div>
+    <div class="stat-card sc-gold"><div class="stat-lbl">Revenue</div><div class="stat-val">$@Model.Revenue.ToString("N0")</div></div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="tp-card h-100">
+            <div class="tp-card-title"><i class="ti ti-chart-bar" style="color:var(--purple)"></i>Monthly Trend</div>
+            <div class="bar-chart">
+                @{ var maxC = Model.Monthly.Any()?Model.Monthly.Max(s=>s.Count):1; if(maxC==0)maxC=1; }
+                @foreach(var s in Model.Monthly){ var pct=s.Count*100/maxC;
+                    <div class="bar-col"><div class="bar-v">@s.Count</div><div class="bar" style="height:@pct%;background:var(--purple);opacity:.85"></div><div class="bar-lbl">@s.Month</div></div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="tp-card h-100">
+            <div class="tp-card-title"><i class="ti ti-car" style="color:var(--gold)"></i>By Vehicle Type</div>
+            <table class="tp-table"><thead><tr><th>Type</th><th>Bookings</th><th>Revenue</th></tr></thead>
+            <tbody>@foreach(var v in Model.VehTypes){<tr><td>@v.Type</td><td>@v.Count</td><td>$@v.Revenue.ToString("N0")</td></tr>}</tbody></table>
+        </div>
+    </div>
+</div>
+<div class="tp-card">
+    <div class="tp-card-title"><i class="ti ti-route" style="color:var(--green)"></i>Top Routes</div>
+    <div class="tbl-wrap"><table class="tp-table">
+        <thead><tr><th>Route</th><th>Bookings</th><th>Revenue</th><th>Avg Fare</th></tr></thead>
+        <tbody>
+        @foreach(var r in Model.Routes){<tr><td><strong>@r.Route</strong></td><td>@r.Count</td><td>$@r.Revenue.ToString("N0")</td><td>$@r.AvgFare.ToString("N2")</td></tr>}
+        @if(!Model.Routes.Any()){<tr><td colspan="4" style="text-align:center;color:var(--text3);padding:20px">No data yet.</td></tr>}
+        </tbody>
+    </table></div>
+</div>

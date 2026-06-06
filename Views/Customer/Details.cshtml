@@ -1,0 +1,31 @@
+@model Customer
+@{ ViewData["Title"] = "Customer Details"; var bookings = ViewBag.Bookings as List<Booking> ?? new(); }
+<div style="max-width:800px">
+    <div class="tp-card">
+        <div class="tp-card-title"><i class="ti ti-user" style="color:var(--a)"></i>@Model.FullName</div>
+        <div class="detail-list">
+            <div class="dl-item"><label>Email</label><span>@Model.Email</span></div>
+            <div class="dl-item"><label>Phone</label><span>@Model.Phone</span></div>
+            <div class="dl-item"><label>City</label><span>@(string.IsNullOrEmpty(Model.City)?"—":Model.City)</span></div>
+            <div class="dl-item"><label>Status</label><span><span class="bdg @(Model.IsActive?"bdg-green":"bdg-gray")">@(Model.IsActive?"Active":"Inactive")</span></span></div>
+            <div class="dl-item"><label>ID Proof</label><span>@Model.IdProofType — @Model.IdNumber</span></div>
+            <div class="dl-item"><label>Registered</label><span>@Model.CreatedAt.ToString("dd MMM yyyy")</span></div>
+            @if(!string.IsNullOrEmpty(Model.Address)){<div class="dl-item" style="grid-column:span 2"><label>Address</label><span>@Model.Address</span></div>}
+        </div>
+        <div class="d-flex gap-2 mt-3"><a asp-action="Edit" asp-route-id="@Model.Id" class="btn-tp btn-primary-tp"><i class="ti ti-edit"></i> Edit</a><a asp-action="Index" class="btn-tp btn-secondary-tp">Back</a></div>
+    </div>
+    @if (bookings.Any())
+    {
+        <div class="tp-card">
+            <div class="tp-card-title"><i class="ti ti-calendar" style="color:var(--gold)"></i>Booking History</div>
+            <div class="tbl-wrap"><table class="tp-table">
+                <thead><tr><th>ID</th><th>Route</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody>
+                @foreach(var b in bookings){
+                    <tr><td>@b.BookingCode</td><td>@DataService.LocationName(b.FromLocId) → @DataService.LocationName(b.ToLocId)</td><td>@b.TravelDate.ToString("dd MMM yyyy")</td><td>$@b.Amount.ToString("N2")</td><td><span class="bdg @(b.Status==BookingStatus.Completed?"bdg-green":b.Status==BookingStatus.Cancelled?"bdg-red":b.Status==BookingStatus.Confirmed?"bdg-blue":"bdg-gold")">@b.Status</span></td></tr>
+                }
+                </tbody>
+            </table></div>
+        </div>
+    }
+</div>

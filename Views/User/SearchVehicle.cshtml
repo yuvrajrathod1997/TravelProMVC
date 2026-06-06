@@ -1,0 +1,38 @@
+@model SearchVehicleVM
+@{ ViewData["Title"] = "Search Vehicle";
+   var icons = new Dictionary<string,string>{{"Sedan","🚗"},{"SUV","🚙"},{"Mini Bus","🚌"},{"Luxury Bus","🚍"},{"Tempo","🚐"}}; }
+<div class="tp-card mb-3">
+    <div class="tp-card-title"><i class="ti ti-filter" style="color:var(--a)"></i>Filter Vehicles</div>
+    <form method="get" asp-action="SearchVehicle">
+        <div class="form-grid fg-4">
+            <div><label class="form-lbl">Type</label><select name="filterType" class="form-ctrl" onchange="this.form.submit()"><option value="">All</option>@foreach(var t in new[]{"Sedan","SUV","Mini Bus","Luxury Bus","Tempo"}){<option value="@t" selected="@(Model.FilterType==t)">@t</option>}</select></div>
+            <div><label class="form-lbl">Min Capacity</label><select name="minCapacity" class="form-ctrl" onchange="this.form.submit()"><option value="">Any</option><option value="4" selected="@(Model.MinCapacity==4)">4+</option><option value="7" selected="@(Model.MinCapacity==7)">7+</option><option value="12" selected="@(Model.MinCapacity==12)">12+</option><option value="17" selected="@(Model.MinCapacity==17)">17+</option></select></div>
+            <div><label class="form-lbl">AC</label><select name="filterAC" class="form-ctrl" onchange="this.form.submit()"><option value="">Any</option><option value="yes" selected="@(Model.FilterAC=="yes")">AC Only</option><option value="no" selected="@(Model.FilterAC=="no")">Non-AC</option></select></div>
+            <div><label class="form-lbl">Sort By</label><select name="sortBy" class="form-ctrl" onchange="this.form.submit()"><option value="price_asc" selected="@(Model.SortBy=="price_asc")">Price Low→High</option><option value="price_desc" selected="@(Model.SortBy=="price_desc")">Price High→Low</option><option value="capacity" selected="@(Model.SortBy=="capacity")">Capacity</option></select></div>
+        </div>
+        <div class="mt-2"><a asp-action="SearchVehicle" class="btn-tp btn-secondary-tp btn-sm-tp"><i class="ti ti-refresh"></i> Clear</a></div>
+    </form>
+</div>
+@if(!Model.Results.Any()){
+    <div class="tp-card" style="text-align:center;padding:40px;color:var(--text3)"><i class="ti ti-car-off" style="font-size:48px;display:block;margin-bottom:12px;opacity:.3"></i>No available vehicles match your criteria.</div>
+}
+else
+{
+    <div class="veh-grid">
+    @foreach(var v in Model.Results){
+        var driver = Model.Drivers.FirstOrDefault(d => d.Id == v.AssignedDriverId);
+        var icon = icons.ContainsKey(v.VehicleType)?icons[v.VehicleType]:"🚗";
+        <div class="veh-card">
+            <span class="veh-icon">@icon</span>
+            <div class="veh-name">@v.VehicleType — @v.Model</div>
+            <div class="veh-meta">@v.Capacity seats &bull; @(v.HasAC?"AC":"Non-AC") &bull; @v.FuelType &bull; @v.Year</div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="veh-price">$@v.RatePerKm/km</div>
+                <span class="bdg bdg-green">Available</span>
+            </div>
+            <div class="veh-rating">@if(driver!=null){<span>⭐ @driver.Rating &bull; @driver.FullName</span>}else{<span>No driver assigned</span>}</div>
+            <a asp-controller="User" asp-action="Booking" class="btn-tp btn-primary-tp btn-sm-tp" style="width:100%;justify-content:center;margin-top:12px"><i class="ti ti-calendar-plus"></i> Book Now</a>
+        </div>
+    }
+    </div>
+}

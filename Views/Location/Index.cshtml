@@ -1,0 +1,29 @@
+@model LocationIndexVM
+@{ ViewData["Title"] = "Location Master"; }
+<div class="tb">
+    <div class="tb-left"><form method="get" class="d-flex gap-2"><div class="search-ctrl"><i class="ti ti-search"></i><input name="search" value="@Model.SearchTerm" placeholder="Search locations..."/></div><button type="submit" class="btn-tp btn-secondary-tp btn-sm-tp"><i class="ti ti-search"></i></button></form></div>
+    <a asp-action="Create" class="btn-tp btn-primary-tp"><i class="ti ti-plus"></i> Add Location</a>
+</div>
+<div class="stat-row stat-row-3" style="margin-bottom:16px">
+    <div class="stat-card sc-blue"><div class="stat-lbl">Total</div><div class="stat-val" style="font-size:22px">@Model.Locations.Count</div></div>
+    <div class="stat-card sc-purple"><div class="stat-lbl">Hubs</div><div class="stat-val" style="font-size:22px">@Model.Locations.Count(l=>l.Type=="Hub")</div></div>
+    <div class="stat-card sc-green"><div class="stat-lbl">Active</div><div class="stat-val" style="font-size:22px">@Model.Locations.Count(l=>l.IsActive)</div></div>
+</div>
+<div class="tp-card"><div class="tbl-wrap"><table class="tp-table">
+    <thead><tr><th>ID</th><th>Location</th><th>State</th><th>Type</th><th>Distance</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach(var l in Model.Locations){
+        <tr>
+            <td>LOC@l.Id.ToString("D3")</td><td><strong>@l.Name</strong></td><td>@l.State</td>
+            <td><span class="bdg @(l.Type=="Hub"?"bdg-purple":"bdg-blue")">@l.Type</span></td>
+            <td>@l.DistanceFromHub km</td>
+            <td><span class="bdg @(l.IsActive?"bdg-green":"bdg-gray")">@(l.IsActive?"Active":"Inactive")</span></td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@l.Id" class="btn-tp btn-secondary-tp btn-xs-tp"><i class="ti ti-edit"></i></a>
+                <form asp-action="Delete" asp-route-id="@l.Id" method="post" class="d-inline" onsubmit="return confirm('Deactivate?')">@Html.AntiForgeryToken()<button type="submit" class="btn-tp btn-danger-tp btn-xs-tp"><i class="ti ti-trash"></i></button></form>
+            </td>
+        </tr>
+    }
+    @if(!Model.Locations.Any()){<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:30px">No locations found.</td></tr>}
+    </tbody>
+</table></div></div>

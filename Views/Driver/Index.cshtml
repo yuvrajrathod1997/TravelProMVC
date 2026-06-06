@@ -1,0 +1,23 @@
+@model DriverIndexVM
+@{ ViewData["Title"] = "Driver Master"; }
+<div class="tb">
+    <div class="tb-left"><form method="get" class="d-flex gap-2"><div class="search-ctrl"><i class="ti ti-search"></i><input name="search" value="@Model.SearchTerm" placeholder="Search drivers..."/></div><button type="submit" class="btn-tp btn-secondary-tp btn-sm-tp"><i class="ti ti-search"></i></button></form></div>
+    <a asp-action="Create" class="btn-tp btn-primary-tp"><i class="ti ti-plus"></i> Add Driver</a>
+</div>
+<div class="tp-card"><div class="tbl-wrap"><table class="tp-table">
+    <thead><tr><th>ID</th><th>Name</th><th>License</th><th>Phone</th><th>Exp</th><th>Rating</th><th>Vehicle</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach(var d in Model.Drivers){
+        var sb = d.Status==DriverStatus.Active?"bdg-green":d.Status==DriverStatus.OnTrip?"bdg-gold":"bdg-gray";
+        <tr>
+            <td>DRV@d.Id.ToString("D3")</td><td><strong>@d.FullName</strong></td><td>@d.LicenseNumber</td><td>@d.Phone</td><td>@d.ExperienceYears yrs</td><td>⭐ @d.Rating</td><td>@DataService.DriverVehicle(d.Id)</td>
+            <td><span class="bdg @sb">@d.Status</span></td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@d.Id" class="btn-tp btn-secondary-tp btn-xs-tp"><i class="ti ti-edit"></i></a>
+                <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline" onsubmit="return confirm('Deactivate?')">@Html.AntiForgeryToken()<button type="submit" class="btn-tp btn-danger-tp btn-xs-tp"><i class="ti ti-trash"></i></button></form>
+            </td>
+        </tr>
+    }
+    @if(!Model.Drivers.Any()){<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:30px">No drivers found.</td></tr>}
+    </tbody>
+</table></div></div>

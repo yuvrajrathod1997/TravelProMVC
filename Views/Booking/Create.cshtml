@@ -1,0 +1,22 @@
+@model BookingFormVM
+@{ ViewData["Title"] = "New Booking"; }
+<div style="max-width:800px"><div class="tp-card">
+    <div class="tp-card-title"><i class="ti ti-calendar-plus" style="color:var(--a)"></i>Create Booking</div>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="form-grid fg-2">
+            <div><label class="form-lbl">Customer *</label><select asp-for="Booking.CustomerId" class="form-ctrl"><option value="">-- Select --</option>@foreach(var c in Model.Customers){<option value="@c.Id">@c.FullName</option>}</select></div>
+            <div><label class="form-lbl">Vehicle *</label><select asp-for="Booking.VehicleId" class="form-ctrl"><option value="">-- Select --</option>@foreach(var v in Model.Vehicles){<option value="@v.Id">@v.VehicleNumber (@v.VehicleType)</option>}</select></div>
+            <div><label class="form-lbl">From *</label><select asp-for="Booking.FromLocId" class="form-ctrl"><option value="">-- Select --</option>@foreach(var l in Model.Locations){<option value="@l.Id">@l.Name</option>}</select></div>
+            <div><label class="form-lbl">To *</label><select asp-for="Booking.ToLocId" class="form-ctrl"><option value="">-- Select --</option>@foreach(var l in Model.Locations){<option value="@l.Id">@l.Name</option>}</select></div>
+            <div><label class="form-lbl">Travel Date *</label><input asp-for="Booking.TravelDate" class="form-ctrl" type="date"/></div>
+            <div><label class="form-lbl">Return Date</label><input asp-for="Booking.ReturnDate" class="form-ctrl" type="date"/></div>
+            <div><label class="form-lbl">Driver *</label><select asp-for="Booking.DriverId" class="form-ctrl"><option value="">-- Select --</option>@foreach(var d in Model.Drivers){<option value="@d.Id">@d.FullName</option>}</select></div>
+            <div><label class="form-lbl">Passengers</label><input asp-for="Booking.Passengers" class="form-ctrl" type="number" min="1"/></div>
+            <div><label class="form-lbl">Amount ($)</label><input asp-for="Booking.Amount" class="form-ctrl" type="number" step="0.01"/></div>
+            <div><label class="form-lbl">Status</label><select asp-for="Booking.Status" class="form-ctrl"><option value="Confirmed">Confirmed</option><option value="InTransit">In Transit</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+            <div class="span-2"><label class="form-lbl">Special Requirements</label><textarea asp-for="Booking.SpecialReq" class="form-ctrl" rows="2"></textarea></div>
+        </div>
+        <div class="d-flex gap-2 mt-3"><button type="submit" class="btn-tp btn-primary-tp"><i class="ti ti-check"></i> Create</button><a asp-action="Index" class="btn-tp btn-secondary-tp">Cancel</a></div>
+    </form>
+</div></div>

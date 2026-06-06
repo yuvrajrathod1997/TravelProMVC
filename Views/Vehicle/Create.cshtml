@@ -1,0 +1,26 @@
+@model VehicleFormVM
+@{ ViewData["Title"] = "Add Vehicle"; }
+<div style="max-width:700px"><div class="tp-card">
+    <div class="tp-card-title"><i class="ti ti-car" style="color:var(--a)"></i>New Vehicle</div>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="form-grid fg-2">
+            <div><label class="form-lbl">Vehicle Number *</label><input asp-for="Vehicle.VehicleNumber" class="form-ctrl" placeholder="MH-01-AB-1234"/><span asp-validation-for="Vehicle.VehicleNumber" class="field-validation-error"></span></div>
+            <div><label class="form-lbl">Type *</label><select asp-for="Vehicle.VehicleType" class="form-ctrl"><option>Sedan</option><option>SUV</option><option>Mini Bus</option><option>Luxury Bus</option><option>Tempo</option></select></div>
+            <div><label class="form-lbl">Model *</label><input asp-for="Vehicle.Model" class="form-ctrl" placeholder="Toyota Innova"/></div>
+            <div><label class="form-lbl">Year</label><input asp-for="Vehicle.Year" class="form-ctrl" type="number"/></div>
+            <div><label class="form-lbl">Capacity</label><input asp-for="Vehicle.Capacity" class="form-ctrl" type="number"/></div>
+            <div><label class="form-lbl">Fuel Type</label><select asp-for="Vehicle.FuelType" class="form-ctrl"><option>Diesel</option><option>Petrol</option><option>CNG</option><option>Electric</option></select></div>
+            <div><label class="form-lbl">Has AC</label><select asp-for="Vehicle.HasAC" class="form-ctrl"><option value="True">Yes</option><option value="False">No</option></select></div>
+            <div><label class="form-lbl">Rate per km ($)</label><input asp-for="Vehicle.RatePerKm" class="form-ctrl" type="number" step="0.1"/></div>
+            <div><label class="form-lbl">Status</label><select asp-for="Vehicle.Status" class="form-ctrl"><option value="Available">Available</option><option value="Booked">Booked</option><option value="Maintenance">Maintenance</option></select></div>
+            <div><label class="form-lbl">Assign Driver</label>
+                <select asp-for="Vehicle.AssignedDriverId" class="form-ctrl">
+                    <option value="">None</option>
+                    @foreach(var d in Model.Drivers){<option value="@d.Id">@d.FullName</option>}
+                </select>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-3"><button type="submit" class="btn-tp btn-primary-tp"><i class="ti ti-check"></i> Save</button><a asp-action="Index" class="btn-tp btn-secondary-tp">Cancel</a></div>
+    </form>
+</div></div>

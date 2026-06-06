@@ -1,0 +1,15 @@
+@model Location
+@{ ViewData["Title"] = "Add Location"; }
+<div style="max-width:560px"><div class="tp-card">
+    <div class="tp-card-title"><i class="ti ti-map-pin" style="color:var(--a)"></i>New Location</div>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="form-grid fg-2">
+            <div><label class="form-lbl">Name *</label><input asp-for="Name" class="form-ctrl" placeholder="City name"/><span asp-validation-for="Name" class="field-validation-error"></span></div>
+            <div><label class="form-lbl">State *</label><input asp-for="State" class="form-ctrl" placeholder="State"/></div>
+            <div><label class="form-lbl">Type</label><select asp-for="Type" class="form-ctrl"><option>Hub</option><option>Stop</option><option>Pickup Point</option></select></div>
+            <div><label class="form-lbl">Distance from Hub (km)</label><input asp-for="DistanceFromHub" class="form-ctrl" type="number"/></div>
+        </div>
+        <div class="d-flex gap-2 mt-3"><button type="submit" class="btn-tp btn-primary-tp"><i class="ti ti-check"></i> Save</button><a asp-action="Index" class="btn-tp btn-secondary-tp">Cancel</a></div>
+    </form>
+</div></div>

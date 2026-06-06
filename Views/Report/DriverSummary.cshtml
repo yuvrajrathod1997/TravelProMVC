@@ -1,0 +1,20 @@
+@model DriverSummaryVM
+@{ ViewData["Title"] = "Driver Summary"; }
+<div class="stat-row stat-row-4">
+    <div class="stat-card sc-green"><i class="ti ti-user-check stat-ico"></i><div class="stat-lbl">Active Drivers</div><div class="stat-val">@Model.TotalActive</div></div>
+    <div class="stat-card sc-gold"><i class="ti ti-car stat-ico"></i><div class="stat-lbl">On Trip</div><div class="stat-val">@Model.OnTrip</div></div>
+    <div class="stat-card sc-blue"><i class="ti ti-star stat-ico"></i><div class="stat-lbl">Avg Rating</div><div class="stat-val">@Model.AvgRating.ToString("F1")</div></div>
+    <div class="stat-card sc-purple"><i class="ti ti-route stat-ico"></i><div class="stat-lbl">Total Trips</div><div class="stat-val">@Model.TotalTrips</div></div>
+</div>
+<div class="tp-card">
+    <div class="tp-card-title"><i class="ti ti-user-check" style="color:var(--green)"></i>Driver Performance</div>
+    <div class="tbl-wrap"><table class="tp-table">
+        <thead><tr><th>Driver</th><th>License</th><th>Vehicle</th><th>Total Trips</th><th>This Month</th><th>Revenue</th><th>Rating</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach(var r in Model.Rows){
+            var sb = r.Driver.Status==DriverStatus.Active?"bdg-green":r.Driver.Status==DriverStatus.OnTrip?"bdg-gold":"bdg-gray";
+            <tr><td><strong>@r.Driver.FullName</strong></td><td>@r.Driver.LicenseNumber</td><td>@r.AssignedVehicle</td><td>@r.TotalTrips</td><td>@r.TripsThisMonth</td><td>$@r.Revenue.ToString("N0")</td><td>⭐ @r.Driver.Rating</td><td><span class="bdg @sb">@r.Driver.Status</span></td></tr>
+        }
+        </tbody>
+    </table></div>
+</div>

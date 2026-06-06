@@ -1,0 +1,32 @@
+@model Booking
+@{ ViewData["Title"] = "Booking Details";
+   string Bdg(BookingStatus s) => s switch { BookingStatus.Confirmed=>"bdg bdg-blue", BookingStatus.InTransit=>"bdg bdg-gold", BookingStatus.Completed=>"bdg bdg-green", BookingStatus.Cancelled=>"bdg bdg-red", _=>"bdg bdg-gray" }; }
+<div style="max-width:800px">
+    <div class="tp-card">
+        <div class="tp-card-title"><i class="ti ti-calendar" style="color:var(--a)"></i>@Model.BookingCode &nbsp;<span class="@Bdg(Model.Status)">@Model.Status</span></div>
+        <div class="detail-list">
+            <div class="dl-item"><label>Customer</label><span>@ViewBag.CustomerName</span></div>
+            <div class="dl-item"><label>Vehicle</label><span>@ViewBag.VehicleInfo (@ViewBag.VehicleType)</span></div>
+            <div class="dl-item"><label>Driver</label><span>@ViewBag.DriverName</span></div>
+            <div class="dl-item"><label>Passengers</label><span>@Model.Passengers</span></div>
+            <div class="dl-item"><label>From</label><span>@ViewBag.FromLoc</span></div>
+            <div class="dl-item"><label>To</label><span>@ViewBag.ToLoc</span></div>
+            <div class="dl-item"><label>Travel Date</label><span>@Model.TravelDate.ToString("dd MMM yyyy")</span></div>
+            <div class="dl-item"><label>Return Date</label><span>@(Model.ReturnDate.HasValue?Model.ReturnDate.Value.ToString("dd MMM yyyy"):"—")</span></div>
+            <div class="dl-item"><label>Amount</label><span style="color:var(--green2);font-size:18px;font-weight:700">$@Model.Amount.ToString("N2")</span></div>
+            <div class="dl-item"><label>Created</label><span>@Model.CreatedAt.ToString("dd MMM yyyy HH:mm") by @Model.CreatedByUser</span></div>
+            @if(!string.IsNullOrEmpty(Model.SpecialReq)){<div class="dl-item" style="grid-column:span 2"><label>Special Requirements</label><span>@Model.SpecialReq</span></div>}
+        </div>
+        <div class="d-flex gap-2 mt-3 flex-wrap">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-tp btn-primary-tp"><i class="ti ti-edit"></i> Edit</a>
+            @if(Model.Status==BookingStatus.Confirmed){
+                <form asp-action="UpdateStatus" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id"/><input type="hidden" name="status" value="InTransit"/><button type="submit" class="btn-tp btn-success-tp"><i class="ti ti-truck"></i> In Transit</button></form>
+                <form asp-action="UpdateStatus" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id"/><input type="hidden" name="status" value="Cancelled"/><button type="submit" class="btn-tp btn-danger-tp" onclick="return confirm('Cancel?')"><i class="ti ti-x"></i> Cancel</button></form>
+            }
+            @if(Model.Status==BookingStatus.InTransit){
+                <form asp-action="UpdateStatus" method="post" class="d-inline">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.Id"/><input type="hidden" name="status" value="Completed"/><button type="submit" class="btn-tp btn-success-tp"><i class="ti ti-check"></i> Complete</button></form>
+            }
+            <a asp-action="Index" class="btn-tp btn-secondary-tp">Back</a>
+        </div>
+    </div>
+</div>

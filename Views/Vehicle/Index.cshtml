@@ -1,0 +1,39 @@
+@model VehicleIndexVM
+@{ ViewData["Title"] = "Vehicle Master"; }
+<div class="tb">
+    <div class="tb-left">
+        <form method="get" class="d-flex gap-2 flex-wrap">
+            <div class="search-ctrl"><i class="ti ti-search"></i><input name="search" value="@Model.SearchTerm" placeholder="Search..."/></div>
+            <select name="filterType" class="form-ctrl" style="width:130px" onchange="this.form.submit()">
+                <option value="">All Types</option>
+                @foreach(var t in new[]{"Sedan","SUV","Mini Bus","Luxury Bus","Tempo"}){<option selected="@(Model.FilterType==t)">@t</option>}
+            </select>
+            <select name="filterStatus" class="form-ctrl" style="width:130px" onchange="this.form.submit()">
+                <option value="">All Status</option>
+                <option value="Available" selected="@(Model.FilterStatus=="Available")">Available</option>
+                <option value="Booked" selected="@(Model.FilterStatus=="Booked")">Booked</option>
+                <option value="Maintenance" selected="@(Model.FilterStatus=="Maintenance")">Maintenance</option>
+            </select>
+        </form>
+    </div>
+    <a asp-action="Create" class="btn-tp btn-primary-tp"><i class="ti ti-plus"></i> Add Vehicle</a>
+</div>
+<div class="tp-card"><div class="tbl-wrap"><table class="tp-table">
+    <thead><tr><th>Vehicle No</th><th>Type</th><th>Model</th><th>Cap</th><th>Fuel</th><th>AC</th><th>$/km</th><th>Driver</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach(var v in Model.Vehicles){
+        var sb = v.Status==VehicleStatus.Available?"bdg-green":v.Status==VehicleStatus.Booked?"bdg-gold":"bdg-red";
+        <tr>
+            <td><strong>@v.VehicleNumber</strong></td><td>@v.VehicleType</td><td>@v.Model</td><td>@v.Capacity</td><td>@v.FuelType</td>
+            <td><span class="bdg @(v.HasAC?"bdg-green":"bdg-gray")">@(v.HasAC?"AC":"No")</span></td>
+            <td>$@v.RatePerKm</td><td>@DataService.DriverName(v.AssignedDriverId??0)</td>
+            <td><span class="bdg @sb">@v.Status</span></td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@v.Id" class="btn-tp btn-secondary-tp btn-xs-tp"><i class="ti ti-edit"></i></a>
+                <form asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline" onsubmit="return confirm('Remove?')">@Html.AntiForgeryToken()<button type="submit" class="btn-tp btn-danger-tp btn-xs-tp"><i class="ti ti-trash"></i></button></form>
+            </td>
+        </tr>
+    }
+    @if(!Model.Vehicles.Any()){<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:30px">No vehicles found.</td></tr>}
+    </tbody>
+</table></div></div>

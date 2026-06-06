@@ -1,0 +1,32 @@
+@model CustomerIndexVM
+@{ ViewData["Title"] = "Customer Master"; }
+<div class="tb">
+    <div class="tb-left">
+        <form method="get" class="d-flex gap-2">
+            <div class="search-ctrl"><i class="ti ti-search"></i><input name="search" value="@Model.SearchTerm" placeholder="Search customers..."/></div>
+            <button type="submit" class="btn-tp btn-secondary-tp btn-sm-tp"><i class="ti ti-search"></i></button>
+        </form>
+    </div>
+    <a asp-action="Create" class="btn-tp btn-primary-tp"><i class="ti ti-plus"></i> Add Customer</a>
+</div>
+<div class="tp-card"><div class="tbl-wrap"><table class="tp-table">
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Bookings</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach (var c in Model.Customers)
+    {
+        <tr>
+            <td>CUS@c.Id.ToString("D3")</td><td><strong>@c.FullName</strong></td><td>@c.Email</td><td>@c.Phone</td><td>@c.City</td>
+            <td>@DataService.CustomerBookings(c.Id)</td>
+            <td><span class="bdg @(c.IsActive?"bdg-green":"bdg-gray")">@(c.IsActive?"Active":"Inactive")</span></td>
+            <td>
+                <a asp-action="Details" asp-route-id="@c.Id" class="btn-tp btn-secondary-tp btn-xs-tp"><i class="ti ti-eye"></i></a>
+                <a asp-action="Edit" asp-route-id="@c.Id" class="btn-tp btn-secondary-tp btn-xs-tp"><i class="ti ti-edit"></i></a>
+                <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline" onsubmit="return confirm('Deactivate this customer?')">
+                    @Html.AntiForgeryToken()<button type="submit" class="btn-tp btn-danger-tp btn-xs-tp"><i class="ti ti-trash"></i></button>
+                </form>
+            </td>
+        </tr>
+    }
+    @if (!Model.Customers.Any()){ <tr><td colspan="8" style="text-align:center;color:var(--text3);padding:30px">No customers found.</td></tr> }
+    </tbody>
+</table></div></div>
